@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Waste Detection</title>
+    <!-- Menggunakan font modern dari Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --matcha: #7A8450;
+            --matcha-hover: #636d40;
+            --strawberry-light: #fef0f3;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --bg-page: #f9fafb;
+            --bg-card: #ffffff;
+            --border-color: #e5e7eb;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Container utama dengan gaya Card Minimalis */
+        .container {
+            width: 100%;
+            max-width: 850px;
+            background: var(--bg-card);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+            padding: 40px;
+            box-sizing: border-box;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            margin: 0 0 8px 0;
+            color: var(--matcha);
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 15px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* Panel Kontrol */
+        .control-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: flex-end;
+            background: var(--strawberry-light);
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 32px;
+            border: 1px solid #fce4e8;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .input-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        input[type="file"], input[type="number"] {
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            background: #fff;
+            color: var(--text-main);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="file"]::file-selector-button {
+            background-color: #f3f4f6;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            margin-right: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-main);
+            transition: 0.2s;
+        }
+
+        input[type="file"]::file-selector-button:hover {
+            background-color: #e5e7eb;
+        }
+
+        input[type="file"]:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: var(--matcha);
+            box-shadow: 0 0 0 3px rgba(122, 132, 80, 0.1);
+        }
+
+        button {
+            background-color: var(--matcha);
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            height: 43px;
+        }
+
+        button:hover {
+            background-color: var(--matcha-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(122, 132, 80, 0.25);
+        }
+
+        /* Area Gambar */
+        .image-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 650px) {
+            .image-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .image-card {
+            border: 1px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 280px;
+            background: #fafafa;
+            position: relative;
+        }
+
+        .image-card h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-top: 0;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        img {
+            max-width: 100%;
+            max-height: 320px;
+            border-radius: 8px;
+            object-fit: contain;
+            display: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        #loading {
+            display: none;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--matcha);
+            margin-bottom: 24px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>🗑️ Smart Waste Detection</h1>
+            <p>Klasifikasi dan deteksi objek sampah berbasis AI (YOLOv8)</p>
+        </div>
+
+        <div class="control-panel">
+            <div class="input-group">
+                <label for="imageInput">Pilih Gambar</label>
+                <input type="file" id="imageInput" accept="image/*">
+            </div>
+            <div class="input-group" style="flex: 0.3; min-width: 100px;">
+                <label for="confInput">Confidence</label>
+                <input type="number" id="confInput" step="0.05" min="0" max="1" value="0.25">
+            </div>
+            <button onclick="prosesDeteksi()">Deteksi Sekarang</button>
+        </div>
+
+        <div id="loading">Memproses gambar dengan AI... Mohon tunggu ⏳</div>
+
+        <div class="image-grid">
+            <div class="image-card">
+                <h3>Input Original</h3>
+                <img id="previewImage" alt="Preview Gambar">
+                <span id="placeholderIn" style="color: var(--text-muted); font-size: 13px;">Belum ada gambar</span>
+            </div>
+            <div class="image-card">
+                <h3>Hasil AI</h3>
+                <img id="resultImage" alt="Hasil Deteksi YOLO">
+                <span id="placeholderOut" style="color: var(--text-muted); font-size: 13px;">Hasil akan muncul di sini</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('imageInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const url = URL.createObjectURL(file);
+                const preview = document.getElementById('previewImage');
+                preview.src = url;
+                preview.style.display = 'block';
+                document.getElementById('placeholderIn').style.display = 'none';
+            }
+        });
+
+        async function prosesDeteksi() {
+            const fileInput = document.getElementById('imageInput');
+            const confInput = document.getElementById('confInput').value;
+            const loading = document.getElementById('loading');
+            const resultImg = document.getElementById('resultImage');
+            const placeholderOut = document.getElementById('placeholderOut');
+
+            if (fileInput.files.length === 0) {
+                alert("Harap pilih gambar terlebih dahulu!");
+                return;
+            }
+
+            loading.style.display = 'block';
+            resultImg.style.display = 'none';
+            placeholderOut.style.display = 'none';
+
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+            formData.append("conf_threshold", confInput);
+
+            try {
+                const response = await fetch("http://127.0.0.1:8000/detect/", {
+                    method: "POST",
+                    body: formData
+                });
+
+                if (!response.ok) throw new Error("Gagal mendeteksi gambar");
+
+                const imageBlob = await response.blob();
+                const imageUrl = URL.createObjectURL(imageBlob);
+                
+                resultImg.src = imageUrl;
+                resultImg.style.display = 'block';
+            } catch (error) {
+                console.error(error);
+                alert("Terjadi kesalahan saat memproses gambar.");
+                placeholderOut.style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
